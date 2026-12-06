@@ -28,12 +28,14 @@ annotations:
       platforms:
         - linux/amd64
     - name: excalidraw-storage-server
-      image: pmoscode/excalidraw-storage-server:1.0.0
+      image: pmoscode/excalidraw-storage-server:1.1.0
       platforms:
         - linux/amd64
   artifacthub.io/changes: |
     - kind: added
-      description: Optional storage server for on-premise share links
+      description: Optional storage server for on-premise share links, including images
+    - kind: added
+      description: Images in collaboration rooms are stored on the storage server too
     - kind: changed
       description: Update Excalidraw image to v0.18.1
   artifacthub.io/license: MIT

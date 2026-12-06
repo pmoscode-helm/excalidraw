@@ -48,11 +48,13 @@ excalidraw:
       nginx.ingress.kubernetes.io/proxy-body-size: 10m
 ```
 
-With ingress enabled, the storage server is served at `/api/v2/` on the Excalidraw host and the app is configured for it automatically.
-Without ingress, set `excalidraw.customBackendV2URL` to the URL under which the storage server is reachable.
+With ingress enabled, the storage server is served at `/api/v2/` (scenes) and `/v0/b/` (images) on the Excalidraw host,
+and the app is configured for it automatically. Images of collaboration rooms are stored there too (`storageServer.allowRoomFiles`).
+Without ingress, set `excalidraw.customBackendV2URL` and `excalidraw.customFirebaseStorageHost` to where the storage server is reachable.
 
 > [!NOTE]
-> Images in shared scenes are still uploaded to Firebase by Excalidraw. On-premise share links currently work for drawings without images.
+> Images are uploaded with the Firebase Storage SDK, which always uses HTTPS. Serve Excalidraw via HTTPS
+> (TLS on the ingress or in front of it), otherwise share links only work for drawings without images.
 
 ## Uninstall Chart
 
@@ -85,8 +87,10 @@ See [helm upgrade](https://helm.sh/docs/helm/helm_upgrade/) for command document
 | collabServer.service.type | string | `"ClusterIP"` |  |
 | excalidraw.customBackendV2URL | string | `""` | Custom share link storage URL. Empty keeps json.excalidraw.com. Ignored if storageServer and ingress are enabled: then "/api/v2/" on the ingress host is used. |
 | excalidraw.customCollabServerURL | string | `"http://localhost:3002"` |  |
+| excalidraw.customFirebaseStorageHost | string | `""` | Custom file storage host (host[:port], always HTTPS). Empty keeps Firebase Storage. Ignored if storageServer and ingress are enabled: then the ingress host is used. |
 | excalidraw.hardCodedBackendV2URL | string | `"https://json.excalidraw.com/api/v2/"` | Share link storage URL hard coded in the Excalidraw bundle |
 | excalidraw.hardCodedCollabServerURL | string | `"https://oss-collab.excalidraw.com"` |  |
+| excalidraw.hardCodedFirebaseStorageHost | string | `"firebasestorage.googleapis.com"` | File storage host hard coded in the Excalidraw bundle (images in share links and rooms) |
 | excalidraw.image.pullPolicy | string | `"IfNotPresent"` |  |
 | excalidraw.image.repository | string | `"pmoscode/excalidraw"` |  |
 | excalidraw.image.tag | string | `""` |  |
@@ -110,11 +114,13 @@ See [helm upgrade](https://helm.sh/docs/helm/helm_upgrade/) for command document
 | serviceAccount.annotations | object | `{}` |  |
 | serviceAccount.create | bool | `true` |  |
 | serviceAccount.name | string | `""` |  |
+| storageServer.allowRoomFiles | bool | `true` | Also store images of collaboration rooms |
 | storageServer.corsOrigin | string | `"*"` | Access-Control-Allow-Origin header. Not needed with ingress (same origin); empty disables it. |
-| storageServer.enabled | bool | `false` | Deploys the share link storage server. With ingress enabled, it is served at /api/v2/ on the Excalidraw host. |
+| storageServer.enabled | bool | `false` | Deploys the storage server. With ingress enabled, it is served at /api/v2/ (scenes) and /v0/b/ (images) on the Excalidraw host. |
 | storageServer.image.pullPolicy | string | `"IfNotPresent"` |  |
 | storageServer.image.repository | string | `"pmoscode/excalidraw-storage-server"` |  |
-| storageServer.image.tag | string | `"1.0.0"` |  |
+| storageServer.image.tag | string | `"1.1.0"` |  |
+| storageServer.maxFileUploadBytes | int | `5242880` | Maximum size of one image upload in bytes (Excalidraw limits images to 4 MiB) |
 | storageServer.maxUploadBytes | int | `10485760` | Maximum size of one shared scene in bytes |
 | storageServer.persistence.accessMode | string | `"ReadWriteOnce"` |  |
 | storageServer.persistence.enabled | bool | `true` | Store shared scenes on a PVC. If false, an emptyDir is used and share links are lost on pod restart. |

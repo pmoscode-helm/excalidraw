@@ -48,11 +48,13 @@ excalidraw:
       nginx.ingress.kubernetes.io/proxy-body-size: 10m
 ```
 
-With ingress enabled, the storage server is served at `/api/v2/` on the Excalidraw host and the app is configured for it automatically.
-Without ingress, set `excalidraw.customBackendV2URL` to the URL under which the storage server is reachable.
+With ingress enabled, the storage server is served at `/api/v2/` (scenes) and `/v0/b/` (images) on the Excalidraw host,
+and the app is configured for it automatically. Images of collaboration rooms are stored there too (`storageServer.allowRoomFiles`).
+Without ingress, set `excalidraw.customBackendV2URL` and `excalidraw.customFirebaseStorageHost` to where the storage server is reachable.
 
 > [!NOTE]
-> Images in shared scenes are still uploaded to Firebase by Excalidraw. On-premise share links currently work for drawings without images.
+> Images are uploaded with the Firebase Storage SDK, which always uses HTTPS. Serve Excalidraw via HTTPS
+> (TLS on the ingress or in front of it), otherwise share links only work for drawings without images.
 
 ## Uninstall Chart
 

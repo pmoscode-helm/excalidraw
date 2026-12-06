@@ -45,6 +45,15 @@ spec:
             - name: APP_WS_NEW_SERVER_URL
               value: "{{ .Values.excalidraw.customCollabServerURL }}"
           {{- end }}
+            - name: APP_BACKEND_V2_OLD_URL
+              value: "{{ .Values.excalidraw.hardCodedBackendV2URL }}"
+          {{- if and .Values.storageServer.enabled .Values.excalidraw.ingress.enabled }}
+            - name: APP_BACKEND_V2_NEW_URL
+              value: "/api/v2/"
+          {{- else }}
+            - name: APP_BACKEND_V2_NEW_URL
+              value: "{{ .Values.excalidraw.customBackendV2URL }}"
+          {{- end }}
           ports:
             - name: http
               containerPort: 80

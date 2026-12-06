@@ -60,3 +60,17 @@ app: excalidraw-collab
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{- define "excalidraw.labels-storage" -}}
+{{ include "excalidraw.labels-all" . }}
+app: excalidraw-storage
+{{- end }}
+
+{{- define "excalidraw.selectorLabels-storage" -}}
+{{ include "excalidraw.selectorLabels-all" . }}
+app: excalidraw-storage
+{{- end }}
+
+{{- define "excalidraw.storageClaimName" -}}
+{{- default (printf "%s-storage" (include "excalidraw.fullname" .)) .Values.storageServer.persistence.existingClaim }}
+{{- end }}

@@ -26,6 +26,15 @@ spec:
     - host: {{ .Values.excalidraw.ingress.host }}
       http:
         paths:
+          {{- if .Values.storageServer.enabled }}
+          - path: /api/v2/
+            pathType: Prefix
+            backend:
+              service:
+                name: "{{ include "excalidraw.fullname" . }}-storage"
+                port:
+                  number: {{ .Values.storageServer.service.port }}
+          {{- end }}
           - path: {{ .Values.excalidraw.ingress.path }}
             pathType: {{ .Values.excalidraw.ingress.type }}
             backend:

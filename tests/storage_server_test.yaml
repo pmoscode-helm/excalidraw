@@ -1,0 +1,119 @@
+suite: test storage server
+chart:
+  version: 9.9.9+test
+  appVersion: 9.9.9
+templates:
+  - templates/storage-server/deployment.yaml
+  - templates/storage-server/service.yaml
+  - templates/storage-server/pvc.yaml
+  - templates/excalidraw/deployment.yaml
+  - templates/excalidraw/ingress.yaml
+tests:
+  - it: renders nothing for the storage server by default
+    templates:
+      - templates/storage-server/deployment.yaml
+      - templates/storage-server/service.yaml
+      - templates/storage-server/pvc.yaml
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: keeps json.excalidraw.com by default
+    template: templates/excalidraw/deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: APP_BACKEND_V2_NEW_URL
+            value: ""
+
+  - it: uses a custom share link URL without storage server
+    template: templates/excalidraw/deployment.yaml
+    set:
+      excalidraw.customBackendV2URL: https://share.example.com/api/v2/
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: APP_BACKEND_V2_NEW_URL
+            value: https://share.example.com/api/v2/
+
+  - it: points the app to /api/v2/ when storage server and ingress are enabled
+    template: templates/excalidraw/deployment.yaml
+    set:
+      storageServer.enabled: true
+      excalidraw.ingress.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: APP_BACKEND_V2_NEW_URL
+            value: /api/v2/
+
+  - it: routes /api/v2/ to the storage server
+    template: templates/excalidraw/ingress.yaml
+    set:
+      storageServer.enabled: true
+      excalidraw.ingress.enabled: true
+    asserts:
+      - equal:
+          path: spec.rules[0].http.paths[0]
+          value:
+            path: /api/v2/
+            pathType: Prefix
+            backend:
+              service:
+                name: RELEASE-NAME-excalidraw-storage
+                port:
+                  number: 8080
+
+  - it: deploys the storage server with a PVC
+    set:
+      storageServer.enabled: true
+    asserts:
+      - template: templates/storage-server/deployment.yaml
+        equal:
+          path: spec.template.spec.volumes[0].persistentVolumeClaim.claimName
+          value: RELEASE-NAME-excalidraw-storage
+      - template: templates/storage-server/deployment.yaml
+        equal:
+          path: spec.strategy.type
+          value: Recreate
+      - template: templates/storage-server/deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MAX_UPLOAD_BYTES
+            value: "10485760"
+      - template: templates/storage-server/pvc.yaml
+        isKind:
+          of: PersistentVolumeClaim
+      - template: templates/storage-server/pvc.yaml
+        equal:
+          path: metadata.annotations["helm.sh/resource-policy"]
+          value: keep
+
+  - it: uses an existing claim without creating a PVC
+    set:
+      storageServer.enabled: true
+      storageServer.persistence.existingClaim: my-claim
+    asserts:
+      - template: templates/storage-server/pvc.yaml
+        hasDocuments:
+          count: 0
+      - template: templates/storage-server/deployment.yaml
+        equal:
+          path: spec.template.spec.volumes[0].persistentVolumeClaim.claimName
+          value: my-claim
+
+  - it: uses an emptyDir without persistence
+    set:
+      storageServer.enabled: true
+      storageServer.persistence.enabled: false
+    asserts:
+      - template: templates/storage-server/pvc.yaml
+        hasDocuments:
+          count: 0
+      - template: templates/storage-server/deployment.yaml
+        isNotNull:
+          path: spec.template.spec.volumes[0].emptyDir

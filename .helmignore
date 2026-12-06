@@ -27,3 +27,5 @@ README.md.gotmpl
 .env-template
 .env
 .helmignore
+
+tests/

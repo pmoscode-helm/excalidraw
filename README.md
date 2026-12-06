@@ -1,5 +1,5 @@
 # excalidraw Helm Chart
-![Version: 0.18.0](https://img.shields.io/badge/Version-0.18.0-informational?style=flat-square)
+![Version: 0.18.1](https://img.shields.io/badge/Version-0.18.1-informational?style=flat-square)
 [![Artifact Hub](https://img.shields.io/endpoint?url=https://artifacthub.io/badge/repository/excalidraw)](https://artifacthub.io/packages/search?repo=excalidraw)
 
 From https://github.com/excalidraw/excalidraw:
@@ -31,6 +31,29 @@ See configuration below.
 
 See [helm install](https://helm.sh/docs/helm/helm_install/) for command documentation.
 
+## Share links on-premise
+
+By default, "Export → Shareable link" uploads the (encrypted) scene to `json.excalidraw.com`.
+To keep share links in your cluster, enable the [storage server](https://github.com/pmoscode-helm/excalidraw-storage-server-docker):
+
+```yaml
+storageServer:
+  enabled: true
+excalidraw:
+  ingress:
+    enabled: true
+    host: excalidraw.example.com
+    annotations:
+      # ingress-nginx allows only 1m request bodies by default
+      nginx.ingress.kubernetes.io/proxy-body-size: 10m
+```
+
+With ingress enabled, the storage server is served at `/api/v2/` on the Excalidraw host and the app is configured for it automatically.
+Without ingress, set `excalidraw.customBackendV2URL` to the URL under which the storage server is reachable.
+
+> [!NOTE]
+> Images in shared scenes are still uploaded to Firebase by Excalidraw. On-premise share links currently work for drawings without images.
+
 ## Uninstall Chart
 
     helm uninstall [RELEASE_NAME]
@@ -53,14 +76,16 @@ See [helm upgrade](https://helm.sh/docs/helm/helm_upgrade/) for command document
 | collabServer.enabled | bool | `false` |  |
 | collabServer.image.pullPolicy | string | `"IfNotPresent"` |  |
 | collabServer.image.repository | string | `"pmoscode/excalidraw-collab-server"` |  |
-| collabServer.image.tag | string | `"1.0.0"` |  |
+| collabServer.image.tag | string | `"1.2.1"` |  |
 | collabServer.podAnnotations | object | `{}` |  |
 | collabServer.podSecurityContext | object | `{}` |  |
 | collabServer.resources | object | `{}` |  |
 | collabServer.securityContext | object | `{}` |  |
 | collabServer.service.port | int | `3002` |  |
 | collabServer.service.type | string | `"ClusterIP"` |  |
+| excalidraw.customBackendV2URL | string | `""` | Custom share link storage URL. Empty keeps json.excalidraw.com. Ignored if storageServer and ingress are enabled: then "/api/v2/" on the ingress host is used. |
 | excalidraw.customCollabServerURL | string | `"http://localhost:3002"` |  |
+| excalidraw.hardCodedBackendV2URL | string | `"https://json.excalidraw.com/api/v2/"` | Share link storage URL hard coded in the Excalidraw bundle |
 | excalidraw.hardCodedCollabServerURL | string | `"https://oss-collab.excalidraw.com"` |  |
 | excalidraw.image.pullPolicy | string | `"IfNotPresent"` |  |
 | excalidraw.image.repository | string | `"pmoscode/excalidraw"` |  |
@@ -85,6 +110,28 @@ See [helm upgrade](https://helm.sh/docs/helm/helm_upgrade/) for command document
 | serviceAccount.annotations | object | `{}` |  |
 | serviceAccount.create | bool | `true` |  |
 | serviceAccount.name | string | `""` |  |
+| storageServer.corsOrigin | string | `"*"` | Access-Control-Allow-Origin header. Not needed with ingress (same origin); empty disables it. |
+| storageServer.enabled | bool | `false` | Deploys the share link storage server. With ingress enabled, it is served at /api/v2/ on the Excalidraw host. |
+| storageServer.image.pullPolicy | string | `"IfNotPresent"` |  |
+| storageServer.image.repository | string | `"pmoscode/excalidraw-storage-server"` |  |
+| storageServer.image.tag | string | `"1.0.0"` |  |
+| storageServer.maxUploadBytes | int | `10485760` | Maximum size of one shared scene in bytes |
+| storageServer.persistence.accessMode | string | `"ReadWriteOnce"` |  |
+| storageServer.persistence.enabled | bool | `true` | Store shared scenes on a PVC. If false, an emptyDir is used and share links are lost on pod restart. |
+| storageServer.persistence.existingClaim | string | `""` | Use an existing PVC instead of creating one |
+| storageServer.persistence.keep | bool | `true` | Keep the PVC on helm uninstall |
+| storageServer.persistence.size | string | `"1Gi"` |  |
+| storageServer.persistence.storageClass | string | `""` |  |
+| storageServer.podAnnotations | object | `{}` |  |
+| storageServer.podSecurityContext.fsGroup | int | `65532` | The image runs as user 65532; fsGroup makes the volume writable |
+| storageServer.podSecurityContext.runAsNonRoot | bool | `true` |  |
+| storageServer.podSecurityContext.seccompProfile.type | string | `"RuntimeDefault"` |  |
+| storageServer.resources | object | `{}` |  |
+| storageServer.securityContext.allowPrivilegeEscalation | bool | `false` |  |
+| storageServer.securityContext.capabilities.drop[0] | string | `"ALL"` |  |
+| storageServer.securityContext.readOnlyRootFilesystem | bool | `true` |  |
+| storageServer.service.port | int | `8080` |  |
+| storageServer.service.type | string | `"ClusterIP"` |  |
 | tolerations | list | `[]` |  |
 
 ## Maintainers

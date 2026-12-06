@@ -1,0 +1,17 @@
+{{- if .Values.storageServer.enabled -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "excalidraw.fullname" . }}-storage
+  labels:
+    {{- include "excalidraw.labels-storage" . | nindent 4 }}
+spec:
+  type: {{ .Values.storageServer.service.type }}
+  ports:
+    - port: {{ .Values.storageServer.service.port }}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector:
+    {{- include "excalidraw.selectorLabels-storage" . | nindent 4 }}
+{{- end }}

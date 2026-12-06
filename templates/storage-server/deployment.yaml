@@ -1,0 +1,84 @@
+{{- if .Values.storageServer.enabled -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "excalidraw.fullname" . }}-storage
+  labels:
+    {{- include "excalidraw.labels-storage" . | nindent 4 }}
+spec:
+  replicas: 1
+  # the data volume is usually ReadWriteOnce
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "excalidraw.selectorLabels-storage" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.storageServer.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "excalidraw.selectorLabels-storage" . | nindent 8 }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "excalidraw.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.storageServer.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ .Chart.Name }}-storage
+          securityContext:
+            {{- toYaml .Values.storageServer.securityContext | nindent 12 }}
+          image: "{{ .Values.storageServer.image.repository }}:{{ .Values.storageServer.image.tag }}"
+          imagePullPolicy: {{ .Values.storageServer.image.pullPolicy }}
+          env:
+            - name: PORT
+              value: "8080"
+            - name: DATA_DIR
+              value: /data
+            - name: MAX_UPLOAD_BYTES
+              value: {{ .Values.storageServer.maxUploadBytes | int64 | quote }}
+            - name: CORS_ORIGIN
+              value: {{ .Values.storageServer.corsOrigin | quote }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            {{- toYaml .Values.storageServer.resources | nindent 12 }}
+      volumes:
+        - name: data
+          {{- if .Values.storageServer.persistence.enabled }}
+          persistentVolumeClaim:
+            claimName: {{ include "excalidraw.storageClaimName" . }}
+          {{- else }}
+          emptyDir: { }
+          {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

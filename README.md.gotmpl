@@ -31,6 +31,29 @@ See configuration below.
 
 See [helm install](https://helm.sh/docs/helm/helm_install/) for command documentation.
 
+## Share links on-premise
+
+By default, "Export → Shareable link" uploads the (encrypted) scene to `json.excalidraw.com`.
+To keep share links in your cluster, enable the [storage server](https://github.com/pmoscode-helm/excalidraw-storage-server-docker):
+
+```yaml
+storageServer:
+  enabled: true
+excalidraw:
+  ingress:
+    enabled: true
+    host: excalidraw.example.com
+    annotations:
+      # ingress-nginx allows only 1m request bodies by default
+      nginx.ingress.kubernetes.io/proxy-body-size: 10m
+```
+
+With ingress enabled, the storage server is served at `/api/v2/` on the Excalidraw host and the app is configured for it automatically.
+Without ingress, set `excalidraw.customBackendV2URL` to the URL under which the storage server is reachable.
+
+> [!NOTE]
+> Images in shared scenes are still uploaded to Firebase by Excalidraw. On-premise share links currently work for drawings without images.
+
 ## Uninstall Chart
 
     helm uninstall [RELEASE_NAME]

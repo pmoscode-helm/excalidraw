@@ -1,0 +1,23 @@
+{{- with .Values.storageServer }}
+{{- if and .enabled .persistence.enabled (not .persistence.existingClaim) -}}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "excalidraw.storageClaimName" $ }}
+  labels:
+    {{- include "excalidraw.labels-storage" $ | nindent 4 }}
+  {{- if .persistence.keep }}
+  annotations:
+    helm.sh/resource-policy: keep
+  {{- end }}
+spec:
+  accessModes:
+    - {{ .persistence.accessMode }}
+  {{- if .persistence.storageClass }}
+  storageClassName: {{ .persistence.storageClass | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .persistence.size }}
+{{- end }}
+{{- end }}

@@ -12,7 +12,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Features
 
-- new version v0.18.0 ([a41325e](https://github.com/pmoscode-helm/excalidraw/commit/a41325e3c5e9eb36b3e4bad11a304bcef4ee2afb) by Peter Motzko).
+- add retention and storage limit for the storage server ([fee15e9](https://github.com/pmoscode-helm/excalidraw/commit/fee15e947f9a08f46d60ebb4001021970e9cc08c) by Peter Motzko).
+- store images of share links and rooms on the storage server ([54e7810](https://github.com/pmoscode-helm/excalidraw/commit/54e78105677dc43f5b425a098d050895cc710cd7) by Peter Motzko).
+- add optional storage server for on-premise share links ([b2b23ec](https://github.com/pmoscode-helm/excalidraw/commit/b2b23ec204d8601fb9fa7211e244d06c4ff332fd) by Peter Motzko).
 
 <!-- insertion marker -->
 ## [excalidraw-0.18.0](https://github.com/pmoscode-helm/excalidraw/releases/tag/excalidraw-0.18.0) - 2025-10-16
@@ -21,6 +23,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Features
 
+- new version v0.18.0 ([a41325e](https://github.com/pmoscode-helm/excalidraw/commit/a41325e3c5e9eb36b3e4bad11a304bcef4ee2afb) by Peter Motzko).
 - refactor chart ([d2ab03b](https://github.com/pmoscode-helm/excalidraw/commit/d2ab03b2bdf244b4044a0e5ffac2904ff4bec87e) by Peter Motzko).
 - add Trivi scan ([592bdfe](https://github.com/pmoscode-helm/excalidraw/commit/592bdfe2bff92aa7787d555912de4fa304785207) by Peter Motzko).
 - add Helm chart image update check ([abec34a](https://github.com/pmoscode-helm/excalidraw/commit/abec34a5a67546cd21847ab5ff57b6748e2a5d4a) by Peter Motzko).

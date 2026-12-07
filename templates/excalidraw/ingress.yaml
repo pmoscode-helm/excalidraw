@@ -34,6 +34,14 @@ spec:
                 name: "{{ include "excalidraw.fullname" . }}-storage"
                 port:
                   number: {{ .Values.storageServer.service.port }}
+          # images (Firebase Storage API)
+          - path: /v0/b/
+            pathType: Prefix
+            backend:
+              service:
+                name: "{{ include "excalidraw.fullname" . }}-storage"
+                port:
+                  number: {{ .Values.storageServer.service.port }}
           {{- end }}
           - path: {{ .Values.excalidraw.ingress.path }}
             pathType: {{ .Values.excalidraw.ingress.type }}

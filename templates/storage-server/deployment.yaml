@@ -42,6 +42,18 @@ spec:
               value: /data
             - name: MAX_UPLOAD_BYTES
               value: {{ .Values.storageServer.maxUploadBytes | int64 | quote }}
+            - name: MAX_FILE_UPLOAD_BYTES
+              value: {{ .Values.storageServer.maxFileUploadBytes | int64 | quote }}
+            - name: ALLOW_ROOM_FILES
+              value: {{ .Values.storageServer.allowRoomFiles | quote }}
+            - name: RETENTION_DAYS
+              value: {{ .Values.storageServer.retention.days | int | quote }}
+            - name: ROOM_FILES_RETENTION_DAYS
+              value: {{ .Values.storageServer.retention.roomFilesDays | int | quote }}
+            - name: CLEANUP_INTERVAL
+              value: {{ .Values.storageServer.retention.cleanupInterval | quote }}
+            - name: MAX_STORAGE_BYTES
+              value: {{ .Values.storageServer.maxStorageBytes | int64 | quote }}
             - name: CORS_ORIGIN
               value: {{ .Values.storageServer.corsOrigin | quote }}
           ports:

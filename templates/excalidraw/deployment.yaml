@@ -54,6 +54,15 @@ spec:
             - name: APP_BACKEND_V2_NEW_URL
               value: "{{ .Values.excalidraw.customBackendV2URL }}"
           {{- end }}
+            - name: APP_FIREBASE_STORAGE_OLD_HOST
+              value: "{{ .Values.excalidraw.hardCodedFirebaseStorageHost }}"
+          {{- if and .Values.storageServer.enabled .Values.excalidraw.ingress.enabled }}
+            - name: APP_FIREBASE_STORAGE_NEW_HOST
+              value: "{{ .Values.excalidraw.ingress.host }}"
+          {{- else }}
+            - name: APP_FIREBASE_STORAGE_NEW_HOST
+              value: "{{ .Values.excalidraw.customFirebaseStorageHost }}"
+          {{- end }}
           ports:
             - name: http
               containerPort: 80

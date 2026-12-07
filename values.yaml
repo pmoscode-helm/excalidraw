@@ -91,6 +91,15 @@ storageServer:
   maxFileUploadBytes: 5242880
   # -- Also store images of collaboration rooms
   allowRoomFiles: true
+  retention:
+    # -- Delete share links (scene and images) that were neither created nor opened for this many days. 0 keeps them forever.
+    days: 0
+    # -- Delete images of collaboration rooms this many days after their upload. 0 keeps them forever.
+    roomFilesDays: 0
+    # -- How often expired data is deleted (Go duration, at least 1m)
+    cleanupInterval: 1h
+  # -- Refuse new uploads when all stored data reaches this size in bytes (soft limit, set it below persistence.size). 0 means no limit.
+  maxStorageBytes: 0
   # -- Access-Control-Allow-Origin header. Not needed with ingress (same origin); empty disables it.
   corsOrigin: "*"
   persistence:

@@ -52,6 +52,20 @@ With ingress enabled, the storage server is served at `/api/v2/` (scenes) and `/
 and the app is configured for it automatically. Images of collaboration rooms are stored there too (`storageServer.allowRoomFiles`).
 Without ingress, set `excalidraw.customBackendV2URL` and `excalidraw.customFirebaseStorageHost` to where the storage server is reachable.
 
+Nothing is deleted by default. To keep the volume from filling up, set a retention and a storage limit:
+
+```yaml
+storageServer:
+  enabled: true
+  retention:
+    days: 90          # links not opened for 90 days expire (opening a link postpones it)
+    roomFilesDays: 7  # images of collaboration rooms
+  maxStorageBytes: 966367641  # ~0.9 GiB, a bit below persistence.size (1Gi)
+```
+
+Uploads need no login, so anyone who can reach Excalidraw can store data. Limit requests on the ingress if needed
+(e.g. `nginx.ingress.kubernetes.io/limit-rps`), or restrict access to your network.
+
 > [!NOTE]
 > Images are uploaded with the Firebase Storage SDK, which always uses HTTPS. Serve Excalidraw via HTTPS
 > (TLS on the ingress or in front of it), otherwise share links only work for drawings without images.

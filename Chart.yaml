@@ -36,6 +36,8 @@ annotations:
       description: Optional storage server for on-premise share links, including images
     - kind: added
       description: Images in collaboration rooms are stored on the storage server too
+    - kind: added
+      description: Retention and storage limit for the storage server
     - kind: changed
       description: Update Excalidraw image to v0.18.1
   artifacthub.io/license: MIT

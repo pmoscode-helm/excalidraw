@@ -166,3 +166,49 @@ tests:
       - template: templates/storage-server/deployment.yaml
         isNotNull:
           path: spec.template.spec.volumes[0].emptyDir
+
+  - it: keeps everything and sets no limit by default
+    template: templates/storage-server/deployment.yaml
+    set:
+      storageServer.enabled: true
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: RETENTION_DAYS
+            value: "0"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MAX_STORAGE_BYTES
+            value: "0"
+
+  - it: passes retention and storage limit to the storage server
+    template: templates/storage-server/deployment.yaml
+    set:
+      storageServer.enabled: true
+      storageServer.retention.days: 90
+      storageServer.retention.roomFilesDays: 7
+      storageServer.retention.cleanupInterval: 30m
+      storageServer.maxStorageBytes: 966367641
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: RETENTION_DAYS
+            value: "90"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ROOM_FILES_RETENTION_DAYS
+            value: "7"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: CLEANUP_INTERVAL
+            value: 30m
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: MAX_STORAGE_BYTES
+            value: "966367641"

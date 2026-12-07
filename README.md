@@ -52,6 +52,20 @@ With ingress enabled, the storage server is served at `/api/v2/` (scenes) and `/
 and the app is configured for it automatically. Images of collaboration rooms are stored there too (`storageServer.allowRoomFiles`).
 Without ingress, set `excalidraw.customBackendV2URL` and `excalidraw.customFirebaseStorageHost` to where the storage server is reachable.
 
+Nothing is deleted by default. To keep the volume from filling up, set a retention and a storage limit:
+
+```yaml
+storageServer:
+  enabled: true
+  retention:
+    days: 90          # links not opened for 90 days expire (opening a link postpones it)
+    roomFilesDays: 7  # images of collaboration rooms
+  maxStorageBytes: 966367641  # ~0.9 GiB, a bit below persistence.size (1Gi)
+```
+
+Uploads need no login, so anyone who can reach Excalidraw can store data. Limit requests on the ingress if needed
+(e.g. `nginx.ingress.kubernetes.io/limit-rps`), or restrict access to your network.
+
 > [!NOTE]
 > Images are uploaded with the Firebase Storage SDK, which always uses HTTPS. Serve Excalidraw via HTTPS
 > (TLS on the ingress or in front of it), otherwise share links only work for drawings without images.
@@ -121,6 +135,7 @@ See [helm upgrade](https://helm.sh/docs/helm/helm_upgrade/) for command document
 | storageServer.image.repository | string | `"pmoscode/excalidraw-storage-server"` |  |
 | storageServer.image.tag | string | `"1.1.0"` |  |
 | storageServer.maxFileUploadBytes | int | `5242880` | Maximum size of one image upload in bytes (Excalidraw limits images to 4 MiB) |
+| storageServer.maxStorageBytes | int | `0` | Refuse new uploads when all stored data reaches this size in bytes (soft limit, set it below persistence.size). 0 means no limit. |
 | storageServer.maxUploadBytes | int | `10485760` | Maximum size of one shared scene in bytes |
 | storageServer.persistence.accessMode | string | `"ReadWriteOnce"` |  |
 | storageServer.persistence.enabled | bool | `true` | Store shared scenes on a PVC. If false, an emptyDir is used and share links are lost on pod restart. |
@@ -133,6 +148,9 @@ See [helm upgrade](https://helm.sh/docs/helm/helm_upgrade/) for command document
 | storageServer.podSecurityContext.runAsNonRoot | bool | `true` |  |
 | storageServer.podSecurityContext.seccompProfile.type | string | `"RuntimeDefault"` |  |
 | storageServer.resources | object | `{}` |  |
+| storageServer.retention.cleanupInterval | string | `"1h"` | How often expired data is deleted (Go duration, at least 1m) |
+| storageServer.retention.days | int | `0` | Delete share links (scene and images) that were neither created nor opened for this many days. 0 keeps them forever. |
+| storageServer.retention.roomFilesDays | int | `0` | Delete images of collaboration rooms this many days after their upload. 0 keeps them forever. |
 | storageServer.securityContext.allowPrivilegeEscalation | bool | `false` |  |
 | storageServer.securityContext.capabilities.drop[0] | string | `"ALL"` |  |
 | storageServer.securityContext.readOnlyRootFilesystem | bool | `true` |  |

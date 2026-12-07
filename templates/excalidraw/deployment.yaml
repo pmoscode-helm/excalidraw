@@ -63,6 +63,13 @@ spec:
             - name: APP_FIREBASE_STORAGE_NEW_HOST
               value: "{{ .Values.excalidraw.customFirebaseStorageHost }}"
           {{- end }}
+          {{- if and .Values.storageServer.enabled .Values.excalidraw.ingress.enabled }}
+            - name: APP_ROOM_STORAGE_URL
+              value: "{{ if .Values.storageServer.persistRooms }}/api/v2/rooms/{{ end }}"
+          {{- else }}
+            - name: APP_ROOM_STORAGE_URL
+              value: "{{ .Values.excalidraw.customRoomStorageURL }}"
+          {{- end }}
           ports:
             - name: http
               containerPort: 80

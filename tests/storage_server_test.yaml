@@ -212,3 +212,66 @@ tests:
           content:
             name: MAX_STORAGE_BYTES
             value: "966367641"
+
+  - it: stores rooms on the storage server when storage server and ingress are enabled
+    set:
+      storageServer.enabled: true
+      excalidraw.ingress.enabled: true
+    asserts:
+      - template: templates/excalidraw/deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: APP_ROOM_STORAGE_URL
+            value: /api/v2/rooms/
+      - template: templates/storage-server/deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ALLOW_ROOMS
+            value: "true"
+      - template: templates/storage-server/deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ROOM_RETENTION_DAYS
+            value: "30"
+
+  - it: keeps Firestore for rooms by default
+    template: templates/excalidraw/deployment.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: APP_ROOM_STORAGE_URL
+            value: ""
+
+  - it: keeps Firestore for rooms if persistRooms is disabled
+    set:
+      storageServer.enabled: true
+      storageServer.persistRooms: false
+      excalidraw.ingress.enabled: true
+    asserts:
+      - template: templates/excalidraw/deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: APP_ROOM_STORAGE_URL
+            value: ""
+      - template: templates/storage-server/deployment.yaml
+        contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: ALLOW_ROOMS
+            value: "false"
+
+  - it: uses a custom room storage URL without ingress
+    template: templates/excalidraw/deployment.yaml
+    set:
+      excalidraw.customRoomStorageURL: https://storage.example.com/api/v2/rooms/
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: APP_ROOM_STORAGE_URL
+            value: https://storage.example.com/api/v2/rooms/

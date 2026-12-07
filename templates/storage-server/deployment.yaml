@@ -46,8 +46,12 @@ spec:
               value: {{ .Values.storageServer.maxFileUploadBytes | int64 | quote }}
             - name: ALLOW_ROOM_FILES
               value: {{ .Values.storageServer.allowRoomFiles | quote }}
+            - name: ALLOW_ROOMS
+              value: {{ .Values.storageServer.persistRooms | quote }}
             - name: RETENTION_DAYS
               value: {{ .Values.storageServer.retention.days | int | quote }}
+            - name: ROOM_RETENTION_DAYS
+              value: {{ .Values.storageServer.retention.roomsDays | int | quote }}
             - name: ROOM_FILES_RETENTION_DAYS
               value: {{ .Values.storageServer.retention.roomFilesDays | int | quote }}
             - name: CLEANUP_INTERVAL

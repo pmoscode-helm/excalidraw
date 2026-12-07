@@ -52,6 +52,11 @@ With ingress enabled, the storage server is served at `/api/v2/` (scenes) and `/
 and the app is configured for it automatically. Images of collaboration rooms are stored there too (`storageServer.allowRoomFiles`).
 Without ingress, set `excalidraw.customBackendV2URL` and `excalidraw.customFirebaseStorageHost` to where the storage server is reachable.
 
+Collaboration rooms are stored there as well (`storageServer.persistRooms`, at `/api/v2/rooms/`). Without it, the app would
+store them in Firestore, which is not reachable on-premise: a room would lose its drawing as soon as everyone left.
+Rooms that were neither saved nor opened for 30 days are deleted with their images (`storageServer.retention.roomsDays`).
+Without ingress, set `excalidraw.customRoomStorageURL`. The storage server must run as a single replica, which the chart does.
+
 Nothing is deleted by default. To keep the volume from filling up, set a retention and a storage limit:
 
 ```yaml
@@ -59,7 +64,7 @@ storageServer:
   enabled: true
   retention:
     days: 90          # links not opened for 90 days expire (opening a link postpones it)
-    roomFilesDays: 7  # images of collaboration rooms
+    roomsDays: 30     # collaboration rooms not saved or opened for 30 days (default)
   maxStorageBytes: 966367641  # ~0.9 GiB, a bit below persistence.size (1Gi)
 ```
 

@@ -15,6 +15,9 @@ excalidraw:
   # -- Custom file storage host (host[:port], always HTTPS). Empty keeps Firebase Storage.
   # Ignored if storageServer and ingress are enabled: then the ingress host is used.
   customFirebaseStorageHost: ""
+  # -- Custom URL for the scenes of collaboration rooms (storage server, e.g. "https://excalidraw.example.com/api/v2/rooms/"). Empty keeps Firestore.
+  # Ignored if storageServer and ingress are enabled: then "/api/v2/rooms/" on the ingress host is used (see storageServer.persistRooms).
+  customRoomStorageURL: ""
   image:
     repository: pmoscode/excalidraw
     pullPolicy: IfNotPresent
@@ -77,24 +80,29 @@ collabServer:
     #   cpu: 100m
     #   memory: 128Mi
 
-# Storage for share links ("Export -> Shareable link") and their images, see https://github.com/pmoscode-helm/excalidraw-storage-server-docker
+# Storage for share links ("Export -> Shareable link"), collaboration rooms and their images, see https://github.com/pmoscode-helm/excalidraw-storage-server-docker
 storageServer:
   # -- Deploys the storage server. With ingress enabled, it is served at /api/v2/ (scenes) and /v0/b/ (images) on the Excalidraw host.
   enabled: false
   image:
     repository: pmoscode/excalidraw-storage-server
     pullPolicy: IfNotPresent
-    tag: "1.1.0"
+    tag: "1.2.0"
   # -- Maximum size of one shared scene in bytes
   maxUploadBytes: 10485760
   # -- Maximum size of one image upload in bytes (Excalidraw limits images to 4 MiB)
   maxFileUploadBytes: 5242880
   # -- Also store images of collaboration rooms
   allowRoomFiles: true
+  # -- Store collaboration rooms, so a room keeps its drawing after everyone left (instead of Firestore, which is not reachable on-premise).
+  # The app uses it automatically if ingress is enabled.
+  persistRooms: true
   retention:
     # -- Delete share links (scene and images) that were neither created nor opened for this many days. 0 keeps them forever.
     days: 0
-    # -- Delete images of collaboration rooms this many days after their upload. 0 keeps them forever.
+    # -- Delete collaboration rooms (drawing and images) that were neither saved nor opened for this many days. 0 keeps them forever.
+    roomsDays: 30
+    # -- Delete images of collaboration rooms without a stored drawing this many days after their upload. 0 keeps them forever.
     roomFilesDays: 0
     # -- How often expired data is deleted (Go duration, at least 1m)
     cleanupInterval: 1h

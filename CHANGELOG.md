@@ -6,9 +6,17 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
 <!-- insertion marker -->
-## Unreleased
+## [excalidraw-0.18.2](https://github.com/pmoscode-helm/excalidraw/releases/tag/excalidraw-0.18.2) - 2026-12-07
 
-<small>[Compare with latest](https://github.com/pmoscode-helm/excalidraw/compare/excalidraw-0.18.0...HEAD)</small>
+<small>[Compare with excalidraw-0.18.1](https://github.com/pmoscode-helm/excalidraw/compare/excalidraw-0.18.1...excalidraw-0.18.2)</small>
+
+### Features
+
+- store collaboration rooms on the storage server ([163f40b](https://github.com/pmoscode-helm/excalidraw/commit/163f40b525fa75e2f93b0d700d097a1f46a9b6dc) by Peter Motzko).
+
+## [excalidraw-0.18.1](https://github.com/pmoscode-helm/excalidraw/releases/tag/excalidraw-0.18.1) - 2026-12-07
+
+<small>[Compare with excalidraw-0.18.0](https://github.com/pmoscode-helm/excalidraw/compare/excalidraw-0.18.0...excalidraw-0.18.1)</small>
 
 ### Features
 
@@ -16,7 +24,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - store images of share links and rooms on the storage server ([54e7810](https://github.com/pmoscode-helm/excalidraw/commit/54e78105677dc43f5b425a098d050895cc710cd7) by Peter Motzko).
 - add optional storage server for on-premise share links ([b2b23ec](https://github.com/pmoscode-helm/excalidraw/commit/b2b23ec204d8601fb9fa7211e244d06c4ff332fd) by Peter Motzko).
 
-<!-- insertion marker -->
 ## [excalidraw-0.18.0](https://github.com/pmoscode-helm/excalidraw/releases/tag/excalidraw-0.18.0) - 2025-10-16
 
 <small>[Compare with excalidraw-0.1.1](https://github.com/pmoscode-helm/excalidraw/compare/excalidraw-0.1.1...excalidraw-0.18.0)</small>
